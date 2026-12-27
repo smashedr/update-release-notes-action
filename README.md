@@ -35,18 +35,20 @@ Update Release Notes Action. One Day...
 
 ## Inputs
 
-| Input     |   Type    | Default&nbsp;Value | Input&nbsp;Description                  |
-| :-------- | :-------: | :----------------- | :-------------------------------------- |
-| location  |     -     | `head`             | Place at [`head`, `tail`]               |
-| delimiter |     -     | -                  | String where to insert notes            |
-| remove    |     -     | `false`            | Remove delimiter after insert           |
-| update    |     -     | `true`             | Update Release Notes                    |
-| summary   |     -     | `true`             | Add Summary to Job                      |
-| token     |     -     | `github.token`     | For use with a PAT                      |
-| type      |     -     | `generic`          | Type: [`actions`, `android`, `pypi`] \* |
-| issues    |   `all`   | `true`             | Append an Issues Link                   |
-| tags      | `actions` | -                  | Actions Tags for Uses                   |
-| android   |  `data`   | -                  | Android Data for Type                   |
+| Input        |   Type    | Default&nbsp;Value | Input&nbsp;Description                                     |
+| :----------- | :-------: | :----------------- | :--------------------------------------------------------- |
+| location     |     -     | `head`             | Place at [`head`, `tail`]                                  |
+| delimiter    |     -     | -                  | String where to insert notes                               |
+| remove       |     -     | `false`            | Remove delimiter after insert                              |
+| update       |     -     | `true`             | Update Release Notes                                       |
+| summary      |     -     | `true`             | Add Summary to Job                                         |
+| notes-after  |     -     | -                  | Append notes to end of release body (file path or text)    |
+| notes-before |     -     | -                  | Prepend notes to start of release body (file path or text) |
+| token        |     -     | `github.token`     | For use with a PAT                                         |
+| type         |     -     | `generic`          | Type: [`actions`, `android`, `pypi`] \*                    |
+| issues       |   `all`   | `true`             | Append an Issues Link                                      |
+| tags         | `actions` | -                  | Actions Tags for Uses                                      |
+| android      |  `data`   | -                  | Android Data for Type                                      |
 
 **type:** The type is parsed from the repository topics if not provided.
 
@@ -138,6 +140,23 @@ For Android releases, set the `android` data:
       version_name: 1.2.3
       version_code: 999
       package_id: org.cssnr.zipline
+```
+
+To add extra notes around the auto-generated notes, pass text or a file path to `notes-before` / `notes-after` (the original release notes stay in place):
+
+```yaml
+- name: 'Update Release Notes Action'
+  uses: smashedr/update-release-notes-action@master
+  with:
+    notes-before: .github/release-header.md
+    notes-after: .github/release-footer.md
+
+- name: 'Update Release Notes Action'
+  uses: smashedr/update-release-notes-action@master
+  with:
+    notes-after: |
+      ---
+      Thanks for testing this release!
 ```
 
 ### Permissions

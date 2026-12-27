@@ -21,6 +21,10 @@ inputs:
   summary:
     description: "Add Summary to Job"
     default: "true"
+  notes-before:
+    description: "Notes to prepend before the auto-generated notes (file path or text)"
+  notes-after:
+    description: "Notes to append after the auto-generated notes (file path or text)"
   token:
     description: "GitHub Token"
     default: ${{ github.token }}
