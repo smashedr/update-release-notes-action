@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as core from '@actions/core'
@@ -84,6 +85,9 @@ async function main() {
     notes += addIssueNotes()
   }
   core.endGroup() // Generate Notes
+
+  // Apply extra notes around the auto-generated notes
+  notes = applyExtraNotes(notes, { before: inputs.notesBefore, after: inputs.notesAfter })
 
   core.startGroup('Generated Release Notes')
   core.info(notes)
@@ -207,6 +211,49 @@ function genAndroidNotes(inputs) {
 function addIssueNotes() {
   const url = `${github.context.payload.repository.html_url}/issues`
   return `\n❤️ Please [report any issues](${url}) you find.`
+}
+
+/**
+ * Resolve a notes input to its content.
+ * If the value is an existing file path, read and return its contents.
+ * Otherwise return the value as-is.
+ * @param {string} value
+ * @return {string}
+ */
+function resolveNotes(value) {
+  if (!value) return ''
+  try {
+    const filePath = path.resolve(value)
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+      core.info(`Reading notes from file: ${filePath}`)
+      return fs.readFileSync(filePath, 'utf8').trimEnd()
+    }
+  } catch (e) {
+    core.debug(`resolveNotes file check failed: ${e.message}`)
+  }
+  return value
+}
+
+/**
+ * Append/prepend extra notes around auto-generated notes.
+ * @param {string} notes
+ * @param {{before?: string, after?: string}} extra
+ * @return {string}
+ */
+function applyExtraNotes(notes, { before, after }) {
+  const beforeText = resolveNotes(before)
+  const afterText = resolveNotes(after)
+  const parts = []
+  if (beforeText) {
+    core.info('Adding notes-before')
+    parts.push(beforeText)
+  }
+  if (notes) parts.push(notes)
+  if (afterText) {
+    core.info('Adding notes-after')
+    parts.push(afterText)
+  }
+  return parts.join('\n\n')
 }
 
 function updateBody(inputs, body, notes) {
@@ -334,6 +381,8 @@ function splitTrim(value) {
  * @property {boolean} remove
  * @property {boolean} update
  * @property {boolean} summary
+ * @property {string} notesAfter
+ * @property {string} notesBefore
  * @property {string} token
  * @return Inputs
  */
@@ -379,6 +428,8 @@ function getInputs() {
     remove: core.getBooleanInput('remove'),
     update: core.getBooleanInput('update'),
     summary: core.getBooleanInput('summary'),
+    notesAfter: core.getInput('notes-after'),
+    notesBefore: core.getInput('notes-before'),
     token: core.getInput('token', { required: true }),
     tags: core.getInput('tags'),
   }
